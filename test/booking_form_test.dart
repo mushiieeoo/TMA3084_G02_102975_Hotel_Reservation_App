@@ -49,4 +49,41 @@ void main() {
 
     expect(find.text('Name must have at least 3 characters'), findsOneWidget);
   });
+
+  testWidgets('AC4: valid booking opens the Choose Your Room screen', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+
+    await tester.enterText(field('Guest name'), 'Ali Hassan');
+    await tester.enterText(field('Phone number'), '0123456789');
+
+    await tester.tap(find.text('Choose check-in date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(CheckboxListTile));
+    await tester.pump();
+
+    await tester.tap(find.text('Reserve'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose Your Room'), findsOneWidget);
+  });
+
+  testWidgets('AC5: typing a valid name removes the name error', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+
+    await tester.tap(find.text('Reserve'));
+    await tester.pump();
+    expect(find.text('Please enter your name'), findsOneWidget);
+
+    await tester.enterText(field('Guest name'), 'Ali Hassan');
+    await tester.pump();
+
+    expect(find.text('Please enter your name'), findsNothing);
+  });
 }
