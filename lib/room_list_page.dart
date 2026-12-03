@@ -36,27 +36,52 @@ class _RoomListPageState extends State<RoomListPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Check-in ${widget.checkIn}',
-              style: Theme.of(context).textTheme.titleMedium,
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    Chip(
+                      avatar: const Icon(Icons.event, size: 18),
+                      label: Text('Check-in ${widget.checkIn}'),
+                    ),
+                    Chip(
+                      avatar: const Icon(Icons.people, size: 18),
+                      label: Text('${widget.guests} guests'),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            Text('${widget.guests} guests'),
             const SizedBox(height: 16),
-            ExpansionPanelList(
-              expansionCallback: (int index, bool isExpanded) {
-                setState(() => _rooms[index].isExpanded = isExpanded);
-              },
-              children: _rooms.map((room) {
-                return ExpansionPanel(
-                  canTapOnHeader: true,
-                  isExpanded: room.isExpanded,
-                  headerBuilder: (context, isExpanded) => ListTile(
-                    leading: Icon(room.icon),
-                    title: Text(room.name),
-                  ),
-                  body: ListTile(title: Text(room.description)),
-                );
-              }).toList(),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 600),
+              builder: (context, value, child) => Opacity(
+                opacity: value,
+                child: Transform.translate(
+                  offset: Offset(0, 30 * (1 - value)),
+                  child: child,
+                ),
+              ),
+              child: ExpansionPanelList(
+                expansionCallback: (int index, bool isExpanded) {
+                  setState(() => _rooms[index].isExpanded = isExpanded);
+                },
+                children: _rooms.map((room) {
+                  return ExpansionPanel(
+                    canTapOnHeader: true,
+                    isExpanded: room.isExpanded,
+                    headerBuilder: (context, isExpanded) => ListTile(
+                      leading: Icon(room.icon),
+                      title: Text(room.name),
+                    ),
+                    body: ListTile(title: Text(room.description)),
+                  );
+                }).toList(),
+              ),
             ),
           ],
         ),
