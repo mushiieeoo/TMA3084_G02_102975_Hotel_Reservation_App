@@ -59,8 +59,12 @@ class _BookingFormPageState extends State<BookingFormPage> {
     final guest = _nameController.text.trim();
     final checkInText = MaterialLocalizations.of(context)
         .formatShortDate(_checkIn!);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('Booking saved for $guest')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Booking saved for $guest'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
     Navigator.push(
       context,
       MaterialPageRoute<void>(
@@ -93,11 +97,24 @@ class _BookingFormPageState extends State<BookingFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Card(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                child: const ListTile(
+                  leading: Icon(Icons.hotel, size: 40),
+                  title: Text('Welcome to Kebaya Hotel'),
+                  subtitle: Text('Fill in your details to reserve a room'),
+                ),
+              ),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _nameController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Guest name',
-                  border: OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.person),
+                  filled: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 validator: validateName,
               ),
@@ -105,9 +122,13 @@ class _BookingFormPageState extends State<BookingFormPage> {
               TextFormField(
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Phone number',
-                  border: OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.phone),
+                  filled: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 validator: validatePhone,
               ),
@@ -128,7 +149,16 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   child: Text(dateError, style: errorStyle),
                 ),
               const SizedBox(height: 16),
-              Text('Guests: ${_guests.round()}'),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (child, animation) =>
+                    ScaleTransition(scale: animation, child: child),
+                child: Text(
+                  'Guests: ${_guests.round()}',
+                  key: ValueKey(_guests.round()),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
               Slider(
                 value: _guests,
                 min: 1,
