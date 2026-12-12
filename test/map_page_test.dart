@@ -18,8 +18,8 @@ const testHotels = [
     id: 'far',
     name: 'Far Hotel',
     address: 'Kuching',
-    latitude: 1.5500,
-    longitude: 110.3500,
+    latitude: 1.4700,
+    longitude: 110.4250,
   ),
   Hotel(id: 'none', name: 'No Coordinates Hotel', address: 'Unknown'),
 ];
