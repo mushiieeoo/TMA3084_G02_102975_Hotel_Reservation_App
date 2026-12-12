@@ -1,25 +1,23 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-import 'booking_form_page.dart';
+import 'app.dart';
+import 'firebase_options.dart';
+import 'services/firebase_ai_service.dart';
+import 'services/firebase_auth_service.dart';
+import 'services/firestore_hotel_repository.dart';
+import 'services/geolocator_location_service.dart';
 
-void main() {
-  runApp(const HotelApp());
-}
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-class HotelApp extends StatelessWidget {
-  const HotelApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Hotel Reservation App',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: const Color.fromARGB(255, 255, 74, 186),
-        useMaterial3: true,
-        appBarTheme: const AppBarTheme(centerTitle: true),
-      ),
-      home: const BookingFormPage(),
-    );
-  }
+  runApp(
+    HotelApp(
+      auth: FirebaseAuthService(),
+      hotels: FirestoreHotelRepository(),
+      ai: FirebaseAiService(),
+      location: GeolocatorLocationService(),
+    ),
+  );
 }

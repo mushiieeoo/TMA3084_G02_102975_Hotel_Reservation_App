@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "983723249455",
+    "project_id": "lab78-hotelreserve",
+    "storage_bucket": "lab78-hotelreserve.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:983723249455:android:906105ee0c7a5b5cc11bda",
+        "android_client_info": {
+          "package_name": "com.example.hotel_reservation_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBl88ZKOuvPU_gWD_ws--wM7M-H2FdV6Lc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

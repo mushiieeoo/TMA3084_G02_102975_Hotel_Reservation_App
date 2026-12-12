@@ -2,10 +2,21 @@ import 'package:flutter/material.dart';
 
 import 'room_list_page.dart';
 import 'room_type.dart';
+import 'services/auth_service.dart';
+import 'services/hotel_repository.dart';
 import 'validators.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  const BookingFormPage({
+    super.key,
+    required this.repository,
+    required this.user,
+    this.actions = const [],
+  });
+
+  final HotelRepository repository;
+  final AppUser user;
+  final List<Widget> actions;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -23,6 +34,18 @@ class _BookingFormPageState extends State<BookingFormPage> {
   bool _accepted = false;
   String? _dateError;
   String? _policyError;
+  String? _hotelId;
+  List<Hotel> _hotels = const [];
+  bool _saving = false;
+  late final Stream<List<Hotel>> _hotelStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _hotelStream = widget.repository.watchHotels();
+    // Fill the hotels collection the first time the app runs.
+    widget.repository.seedIfEmpty().ignore();
+  }
 
   @override
   void dispose() {
@@ -46,7 +69,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
     });
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final formIsValid = _formKey.currentState!.validate();
     final dateError = validateCheckIn(_checkIn);
     final policyError = validateAgreement(_accepted);
@@ -57,11 +80,42 @@ class _BookingFormPageState extends State<BookingFormPage> {
     if (!formIsValid || dateError != null || policyError != null) return;
 
     final guest = _nameController.text.trim();
+    final hotel = _hotels.firstWhere((h) => h.id == _hotelId);
+    setState(() => _saving = true);
+    try {
+      await widget.repository.addReservation(
+        Reservation(
+          userId: widget.user.uid,
+          userEmail: widget.user.email ?? '',
+          hotelId: hotel.id,
+          hotelName: hotel.name,
+          guestName: guest,
+          phone: _phoneController.text.trim(),
+          checkIn: _checkIn!,
+          guests: _guests.round(),
+          room: _room.name,
+          breakfast: _breakfast,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not save the booking. Try again.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _saving = false);
+
     final checkInText = MaterialLocalizations.of(context)
         .formatShortDate(_checkIn!);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Booking saved for $guest'),
+        content: Text('Booking saved for $guest at ${hotel.name}'),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -88,7 +142,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
     final policyError = _policyError;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book a Room')),
+      appBar: AppBar(title: const Text('Book a Room'), actions: widget.actions),
       body: Form(
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -99,11 +153,51 @@ class _BookingFormPageState extends State<BookingFormPage> {
             children: [
               Card(
                 color: Theme.of(context).colorScheme.primaryContainer,
-                child: const ListTile(
-                  leading: Icon(Icons.hotel, size: 40),
-                  title: Text('Welcome to Kebaya Hotel'),
-                  subtitle: Text('Fill in your details to reserve a room'),
+                child: ListTile(
+                  leading: const Icon(Icons.hotel, size: 40),
+                  title: const Text('Welcome to Kebaya Hotel'),
+                  subtitle: Text(
+                    'Signed in as ${widget.user.email ?? 'guest'}\n'
+                    'Fill in your details to reserve a room',
+                  ),
                 ),
+              ),
+              const SizedBox(height: 16),
+              StreamBuilder<List<Hotel>>(
+                stream: _hotelStream,
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return Text(
+                      'Could not load hotels. Check your connection.',
+                      style: errorStyle,
+                    );
+                  }
+                  _hotels = snapshot.data ?? const [];
+                  return DropdownButtonFormField<String>(
+                    initialValue: _hotelId,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: 'Hotel',
+                      prefixIcon: const Icon(Icons.apartment),
+                      filled: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    hint: Text(
+                      snapshot.hasData ? 'Select a hotel' : 'Loading hotels...',
+                    ),
+                    items: [
+                      for (final hotel in _hotels)
+                        DropdownMenuItem(
+                          value: hotel.id,
+                          child: Text(hotel.name),
+                        ),
+                    ],
+                    onChanged: (value) => setState(() => _hotelId = value),
+                    validator: validateHotel,
+                  );
+                },
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -208,7 +302,10 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   child: Text(policyError, style: errorStyle),
                 ),
               const SizedBox(height: 16),
-              FilledButton(onPressed: _submit, child: const Text('Reserve')),
+              FilledButton(
+                onPressed: _saving ? null : _submit,
+                child: Text(_saving ? 'Saving...' : 'Reserve'),
+              ),
             ],
           ),
         ),
