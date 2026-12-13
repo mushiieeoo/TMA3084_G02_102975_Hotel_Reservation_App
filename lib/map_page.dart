@@ -78,12 +78,18 @@ class _MapPageState extends State<MapPage> {
     _map.move(me, 16);
   }
 
-  void _showHotel(Hotel hotel) {
+  void _showHotel(Hotel hotel, LatLng point) {
+    final meters = const Distance()
+        .as(LengthUnit.Meter, fcsit, point)
+        .toDouble();
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('${hotel.name} · ${hotel.address}'),
+          content: Text(
+            '${hotel.name} · ${hotel.address} · '
+            '${formatDistance(meters)} from FCSIT',
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -110,7 +116,10 @@ class _MapPageState extends State<MapPage> {
             child: Tooltip(
               message: hotel.name,
               child: GestureDetector(
-                onTap: () => _showHotel(hotel),
+                onTap: () => _showHotel(
+                  hotel,
+                  LatLng(hotel.latitude!, hotel.longitude!),
+                ),
                 child: const Icon(Icons.hotel, color: Colors.red, size: 36),
               ),
             ),

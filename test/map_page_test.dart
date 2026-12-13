@@ -78,13 +78,18 @@ void main() {
     expect(find.byTooltip('No Coordinates Hotel'), findsNothing);
   });
 
-  testWidgets('B2: tapping a hotel marker shows its details', (tester) async {
+  testWidgets('B2: tapping a hotel marker shows its details and distance', (
+    tester,
+  ) async {
     await pumpMap(tester);
 
     await tester.tap(find.byTooltip('Near Hotel'));
     await tester.pump();
 
-    expect(find.text('Near Hotel · Samarahan'), findsOneWidget);
+    expect(
+      find.text('Near Hotel · Samarahan · 132 m from FCSIT'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('B3: locate me shows the nearest hotel', (tester) async {
